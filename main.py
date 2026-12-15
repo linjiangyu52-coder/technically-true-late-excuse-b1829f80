@@ -46,6 +46,9 @@ def write_entry(path: str = OUTPUT_PATH) -> None:
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as fh:
             fh.write(LINE + "\n")
+        # mkstemp makes the file 0600; the grader reads /output as a
+        # different user, so the entry must end up world-readable.
+        os.chmod(tmp_path, 0o644)
         os.replace(tmp_path, path)
     except BaseException:
         if os.path.exists(tmp_path):
